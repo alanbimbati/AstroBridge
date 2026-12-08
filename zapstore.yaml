@@ -1,3 +1,4 @@
+repository: https://github.com/alanbimbati/AstroBridge
 release_source: ./app/build/outputs/apk/astro/release/AstroBridge-release.apk
 name: AstroBridge
 summary: Free companion app for FitCloud/TopStep smartwatches (EF14, AK102, Colmi i31…) with astronomical watch faces — a Gadgetbridge fork, no account, no cloud.
@@ -9,11 +10,13 @@ description: |
   - **Tutto quello che fa Gadgetbridge**: notifiche, chiamate, passi, battito, SpO2, sonno, allenamenti con GPS, meteo, sveglie, contatti, impostazioni dell'orologio, esportazione dei dati.
   - **Installa quadranti .bin**: apri un file di quadrante FitCloud e lo invia all'orologio.
 
+  L'invio dei quadranti all'orologio è sperimentale: il protocollo è stato ricostruito da FitCloudPro e non è ancora provato su tutti i modelli.
+
   Basato su Gadgetbridge, software libero sotto licenza AGPLv3. Si collega a Internet solo per scaricare il modello di quadrante del tuo orologio dal servizio pubblico TopStep (inviando solo il codice dello schermo).
 
   ---
 
-  **AstroBridge** is a Gadgetbridge fork for FitCloud/TopStep watches with real astronomical watch faces: an astrolabe for your latitude, the Prague astronomical clock and the Moon phase, refreshed automatically so the sky on your wrist follows the real one. No account, no cloud, AGPLv3.
+  **AstroBridge** is a Gadgetbridge fork for FitCloud/TopStep watches with real astronomical watch faces: an astrolabe for your latitude, the Prague astronomical clock and the Moon phase, refreshed automatically so the sky on your wrist follows the real one. No account, no cloud, AGPLv3. Watch-face upload is experimental.
 license: AGPL-3.0-or-later
 tags: [smartwatch, gadgetbridge, astronomy, privacy, foss]
 icon: ./zapstore/icon-512.png
