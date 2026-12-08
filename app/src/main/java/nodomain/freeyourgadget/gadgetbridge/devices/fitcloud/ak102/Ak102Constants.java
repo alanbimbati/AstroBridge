@@ -81,6 +81,7 @@ public final class Ak102Constants {
     public static final byte KEY_SHAPE_RESPONSE = 0x7E;
     public static final String PREF_DIAL_INFO = "fitcloud_dial_info";
     public static final String PREF_SHAPE = "fitcloud_shape";
+    public static final String PREF_FIND_PHONE_TORCH = "fitcloud_find_phone_torch";
 
     public static final byte KEY_SET_TIME = 1;
     public static final byte KEY_SET_ALARMS = 2;

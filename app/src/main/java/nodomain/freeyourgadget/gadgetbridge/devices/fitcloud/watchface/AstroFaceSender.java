@@ -28,7 +28,6 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
@@ -81,17 +80,16 @@ public final class AstroFaceSender {
     public static void send(final Context context, final GBDevice device) throws IOException {
         final SharedPreferences prefs = GBApplication.getDeviceSpecificSharedPrefs(device.getAddress());
         final byte[] template = loadTemplate(context, prefs);
-        if (isTopStepContainer(template)) {
-            throw new IOException("GUI templates (TOPSTEP container) are not supported yet");
-        }
-        final FitCloudDialPatcher.Size bg = FitCloudDialPatcher.backgroundSize(template);
-        final FitCloudDialPatcher.Size pv = FitCloudDialPatcher.previewSize(template);
+        final boolean gui = FitCloudGuiDialPatcher.isGuiTemplate(template);
+        final FitCloudDialPatcher.Size bg = gui ? FitCloudGuiDialPatcher.backgroundSize(template) : FitCloudDialPatcher.backgroundSize(template);
+        final FitCloudDialPatcher.Size pv = gui ? FitCloudGuiDialPatcher.previewSize(template) : FitCloudDialPatcher.previewSize(template);
         final boolean round = isRound(prefs, bg.width, bg.height);
         final Sky sky = currentSky(context);
         final AstroFaceRenderer.Face face = selectedFace(prefs);
         final Bitmap background = AstroFaceRenderer.render(face, bg.width, bg.height, round, sky);
         final Bitmap preview = Bitmap.createScaledBitmap(background, pv.width, pv.height, true);
-        final byte[] dial = FitCloudDialPatcher.patch(template, background, preview);
+        final byte[] dial = gui ? FitCloudGuiDialPatcher.patch(template, background, preview)
+                : FitCloudDialPatcher.patch(template, background, preview);
 
         final File out = new File(context.getCacheDir(), "astro_face.bin");
         try (FileOutputStream stream = new FileOutputStream(out)) {
@@ -109,7 +107,8 @@ public final class AstroFaceSender {
         }
         final List<FitCloudDialTemplates.Template> templates;
         try {
-            templates = FitCloudDialTemplates.listCustom(info.lcd, info.toolVersion);
+            final List<FitCloudDialTemplates.Template> gui = guiTemplates(info);
+            templates = !gui.isEmpty() ? gui : FitCloudDialTemplates.listCustom(info.lcd, info.toolVersion);
         } catch (final IOException e) {
             LOG.warn("Template list failed, trying the cache", e);
             return cachedOr(context, context.getString(R.string.astro_face_template_download_failed, e.getMessage()));
@@ -134,7 +133,43 @@ public final class AstroFaceSender {
         return FitCloudDialTemplates.latestCached(context);
     }
 
-    static boolean isTopStepContainer(final byte[] data) {
-        return data.length >= 7 && "TOPSTEP".equals(new String(data, 0, 7, StandardCharsets.US_ASCII));
+    static String platformSummary(final SharedPreferences prefs) {
+        final byte[] info = deviceInfo(prefs);
+        return (info == null ? "no device info" : "info " + info.length + "B")
+                + " · " + guiPlatform(info)
+                + " · OTA " + (Ak102Constants.isFeatureSupported(info, Ak102Constants.FEATURE_PLATFORM_OTA) ? "yes" : "no");
+    }
+
+    private static byte[] deviceInfo(final SharedPreferences prefs) {
+        final String hex = prefs.getString(Ak102Constants.PREF_DEVICE_INFO, null);
+        return hex == null ? null : GB.hexStringToByteArray(hex);
+    }
+
+    // Only 568x GUI templates come in a TOPSTEP container, the one format our OTA path can send.
+    private static List<FitCloudDialTemplates.Template> guiTemplates(final FitCloudDialInfo info) throws IOException {
+        return FitCloudDialTemplates.listCustomGui(info.lcd, info.toolVersion, "gui-5681");
+    }
+
+    /** FitCloudPro's chip-family detection from the device-info blob, mapped to the server's name. */
+    static String guiPlatform(final byte[] info) {
+        int platform = 0;
+        if (info != null && info.length > 38 && info.length > (info[38] & 0xFF) + 43) {
+            final int marker = info[(info[38] & 0xFF) + 43] & 0xFF;
+            platform = marker == 1 ? 6 : marker != 0 ? 1 : 0;
+        }
+        if (platform == 0) {
+            platform = Ak102Constants.isFeatureSupported(info, 27) ? 5
+                    : Ak102Constants.isFeatureSupported(info, 26) ? 4 : 1;
+        }
+        switch (platform) {
+            case 4:
+                return "gui-8773";
+            case 5:
+                return "gui-5681";
+            case 6:
+                return "gui-579X";
+            default:
+                return "gui";
+        }
     }
 }

@@ -6931,6 +6931,8 @@ The result is the average of all the measurements.</string>
     <string name="fitcloud_dial_bad_file">This file is not a FitCloud watch face (missing TOPSTEP header)</string>
     <string name="fitcloud_dial_transport_unsupported">This watch does not offer the TopStep OTA channel, so watch faces cannot be sent yet</string>
     <string name="fitcloud_dial_watch_refused">The watch is not ready for a watch face (code %d)</string>
+    <string name="prefs_find_phone_torch">Find phone turns on the flashlight</string>
+    <string name="prefs_find_phone_torch_summary">"Find phone" on the watch toggles the phone flashlight instead of ringing</string>
     <string name="astro_faces_title">Astronomical watch faces</string>
     <string name="astro_face_astrolabe">Astrolabe (your latitude)</string>
     <string name="astro_face_orloj">Prague astronomical clock</string>

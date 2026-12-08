@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat
+        android:defaultValue="false"
+        android:icon="@drawable/ic_flashlight_on"
+        android:key="fitcloud_find_phone_torch"
+        android:summary="@string/prefs_find_phone_torch_summary"
+        android:title="@string/prefs_find_phone_torch" />
+</androidx.preference.PreferenceScreen>

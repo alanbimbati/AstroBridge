@@ -314,6 +314,7 @@ public class Ak102Coordinator extends AbstractBLEDeviceCoordinator {
             settings.add(R.xml.devicesettings_power_saving);
         }
         settings.add(R.xml.devicesettings_find_phone);
+        settings.add(R.xml.devicesettings_find_phone_torch);
         final int[] result = new int[settings.size()];
         for (int i = 0; i < result.length; i++) {
             result[i] = settings.get(i);

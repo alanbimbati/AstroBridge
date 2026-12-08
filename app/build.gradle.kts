@@ -135,8 +135,8 @@ android {
         create("astro") {
             dimension = "device_type"
             applicationId = "it.astrobridge.app"
-            versionCode = 259
-            versionNameSuffix = "-astro.3"
+            versionCode = 262
+            versionNameSuffix = "-astro.6"
             buildConfigField("boolean", "INTERNET_ACCESS", "true")
         }
 

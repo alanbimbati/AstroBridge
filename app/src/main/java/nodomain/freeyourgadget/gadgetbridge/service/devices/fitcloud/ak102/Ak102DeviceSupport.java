@@ -17,6 +17,8 @@
 
 package nodomain.freeyourgadget.gadgetbridge.service.devices.fitcloud.ak102;
 
+import android.hardware.camera2.CameraManager;
+import android.hardware.camera2.CameraCharacteristics;
 import android.annotation.SuppressLint;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
@@ -470,9 +472,33 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
     }
 
     private void handleFindPhone(final boolean start) {
+        if (getAk102Prefs().getBoolean(Ak102Constants.PREF_FIND_PHONE_TORCH, false)) {
+            if (start) {
+                toggleTorch();
+            }
+            return;
+        }
         final GBDeviceEventFindPhone event = new GBDeviceEventFindPhone();
         event.event = start ? GBDeviceEventFindPhone.Event.START : GBDeviceEventFindPhone.Event.STOP;
         evaluateGBDeviceEvent(event);
+    }
+
+    private boolean torchOn;
+
+    private void toggleTorch() {
+        final CameraManager cameras = (CameraManager) getContext().getSystemService(Context.CAMERA_SERVICE);
+        try {
+            for (final String id : cameras.getCameraIdList()) {
+                if (Boolean.TRUE.equals(cameras.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) {
+                    torchOn = !torchOn;
+                    cameras.setTorchMode(id, torchOn);
+                    return;
+                }
+            }
+            LOG.warn("No camera with a flash");
+        } catch (final Exception e) {
+            LOG.error("Toggling the torch failed", e);
+        }
     }
 
     private void handleTypedEvent(final byte[] keyData) {

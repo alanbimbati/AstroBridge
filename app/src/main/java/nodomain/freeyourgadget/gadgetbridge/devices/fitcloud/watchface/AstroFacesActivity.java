@@ -193,6 +193,7 @@ public class AstroFacesActivity extends AbstractGBActivity {
         if (info != null) {
             sb.append(String.format(Locale.ROOT, "\nlcd %d · tool %s", info.lcd, info.toolVersion));
         }
+        sb.append('\n').append(AstroFaceSender.platformSummary(prefs));
         status.setText(sb);
     }
 

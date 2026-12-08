@@ -62,7 +62,16 @@ public final class FitCloudDialTemplates {
     }
 
     public static List<Template> listCustom(final int lcd, final String toolVersion) throws IOException {
-        final String body = post("/public/dial/custom", "lcd=" + lcd + "&toolVersion=" + enc(toolVersion));
+        return parse(post("/public/dial/custom", "lcd=" + lcd + "&toolVersion=" + enc(toolVersion)), "styleName");
+    }
+
+    /** GUI-format templates; platform is TopStep's chip family name (gui, gui-8773, gui-5681, gui-579X). */
+    public static List<Template> listCustomGui(final int lcd, final String toolVersion, final String platform) throws IOException {
+        return parse(post("/public/dial/customgui",
+                "lcd=" + lcd + "&toolVersion=" + enc(toolVersion) + "&platform=" + enc(platform)), "name");
+    }
+
+    private static List<Template> parse(final String body, final String nameField) throws IOException {
         final List<Template> out = new ArrayList<>();
         try {
             final JSONObject root = new JSONObject(body);
@@ -71,13 +80,13 @@ public final class FitCloudDialTemplates {
                 final JSONObject o = data.getJSONObject(i);
                 final String url = o.optString("binUrl", "");
                 if (!url.isEmpty()) {
-                    out.add(new Template(o.optString("styleName", "style" + i), url, o.optInt("binSize")));
+                    out.add(new Template(o.optString(nameField, "style" + i), url, o.optInt("binSize")));
                 }
             }
         } catch (final Exception e) {
             throw new IOException("unexpected template list: " + body, e);
         }
-        LOG.info("Custom dial templates for lcd={} tool={}: {}", lcd, toolVersion, out.size());
+        LOG.info("Dial templates: {}", out.size());
         return out;
     }
 

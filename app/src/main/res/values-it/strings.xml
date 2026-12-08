@@ -3892,6 +3892,8 @@
     <string name="upload_music">Carica musica</string>
     <string name="step_length">Lunghezza Passo</string>
     <string name="blood_pressure_export_date">Data</string>
+    <string name="prefs_find_phone_torch">Trova telefono accende la torcia</string>
+    <string name="prefs_find_phone_torch_summary">"Trova telefono" sull\'orologio accende o spegne la torcia del telefono invece di farlo squillare</string>
     <string name="astro_faces_title">Quadranti astronomici</string>
     <string name="astro_face_astrolabe">Astrolabio (la tua latitudine)</string>
     <string name="astro_face_orloj">Orologio astronomico di Praga</string>

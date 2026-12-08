@@ -91,7 +91,7 @@ public final class FitCloudDialPatcher {
         }
     }
 
-    private static Bitmap cover(final Bitmap source, final int width, final int height) {
+    static Bitmap cover(final Bitmap source, final int width, final int height) {
         if (source.getWidth() == width && source.getHeight() == height) {
             return source;
         }
