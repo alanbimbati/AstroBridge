@@ -1300,6 +1300,11 @@
             android:parentActivityName=".activities.ControlCenterv2" />
 
         <activity
+            android:name=".devices.fitcloud.watchface.AstroFacesActivity"
+            android:exported="false"
+            android:parentActivityName=".activities.ControlCenterv2" />
+
+        <activity
             android:name=".activities.CameraActivity"
             android:launchMode="singleInstance"
             android:exported="false" />

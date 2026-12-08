@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Mater rim -->
+    <path android:strokeColor="#E8C36A" android:strokeWidth="3"
+        android:pathData="M54,24 a30,30 0 1,0 0.01,0 z" />
+    <!-- Hour ticks -->
+    <path android:strokeColor="#E8C36A" android:strokeWidth="1.6"
+        android:pathData="M54,24 v5 M54,79 v5 M24,54 h5 M79,54 h5 M32.8,32.8 l3.5,3.5 M75.2,75.2 l-3.5,-3.5 M75.2,32.8 l-3.5,3.5 M32.8,75.2 l3.5,-3.5" />
+    <!-- Tropic of Capricorn and equator -->
+    <path android:strokeColor="#7FA7D9" android:strokeWidth="1"
+        android:pathData="M54,32 a22,22 0 1,0 0.01,0 z M54,40 a14,14 0 1,0 0.01,0 z" />
+    <!-- Ecliptic ring, off-centre -->
+    <path android:strokeColor="#F2E2B0" android:strokeWidth="2.2"
+        android:pathData="M54,30.5 a17,17 0 1,0 0.01,0 z" />
+    <!-- Rule -->
+    <path android:strokeColor="#E8C36A" android:strokeWidth="2.4"
+        android:pathData="M37,71 L71,37" />
+    <!-- Sun -->
+    <path android:fillColor="#FFB840"
+        android:pathData="M66.5,43 a3.2,3.2 0 1,0 0.01,0 z" />
+    <!-- Pin -->
+    <path android:fillColor="#E8C36A"
+        android:pathData="M54,51.5 a2.5,2.5 0 1,0 0.01,0 z" />
+</vector>

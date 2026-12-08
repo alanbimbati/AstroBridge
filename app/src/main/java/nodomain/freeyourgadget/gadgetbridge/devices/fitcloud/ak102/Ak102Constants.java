@@ -37,6 +37,16 @@ public final class Ak102Constants {
     public static final UUID UUID_CHARACTERISTIC_NOTIFY = UUID.fromString("0000ff03-0000-1000-8000-00805f9b34fb");
 
     // Transport header.
+    // TopStep native OTA channel, used for watch faces when FEATURE_PLATFORM_OTA is set.
+    public static final UUID UUID_OTA_SERVICE = UUID.fromString("00009966-3c17-d293-8e48-14fe2e4da212");
+    public static final UUID UUID_OTA_WRITE = UUID.fromString("0000ffb1-0000-1000-8000-00805f9b34fb");
+    public static final UUID UUID_OTA_NOTIFY = UUID.fromString("0000ffb2-0000-1000-8000-00805f9b34fb");
+    public static final int FEATURE_PLATFORM_OTA = 534;
+    public static final int FEATURE_DIAL_3BYTE_NUMBER = 286;
+    public static final int FEATURE_DIAL_SLOTS = 284;
+    public static final int FEATURE_DIAL_COMPONENTS = 285;
+    public static final int FEATURE_NO_SHAPE_QUERY = 290;
+
     public static final byte FRAME_MAGIC = (byte) 0xAB;
     public static final int HEADER_LENGTH = 8;
     public static final int FLAG_ACK = 0x10;
@@ -45,6 +55,7 @@ public final class Ak102Constants {
     public static final int MTU_REQUEST = 247;
 
     // Command groups (cmdId).
+    public static final byte CMD_DFU = 1;
     public static final byte CMD_SETTINGS = 2;
     public static final byte CMD_AUTH = 3;
     public static final byte CMD_NOTIFICATION = 4;
@@ -59,6 +70,18 @@ public final class Ak102Constants {
     public static final byte KEY_LOGIN_RESPONSE = 20;
 
     // Settings keys (cmdId = CMD_SETTINGS), phone -> watch.
+    // DFU keys (cmdId = CMD_DFU): ask the watch whether it can take a file now.
+    public static final byte KEY_DFU_PREPARE = 1;
+    public static final byte KEY_DFU_PREPARE_RESPONSE = 2;
+
+    public static final byte KEY_DIAL_INFO_REQUEST = 0x52;
+    public static final byte KEY_DIAL_INFO_RESPONSE = 0x53;
+    public static final byte KEY_DIAL_COMPONENTS = 0x70;
+    public static final byte KEY_SHAPE_REQUEST = 0x7D;
+    public static final byte KEY_SHAPE_RESPONSE = 0x7E;
+    public static final String PREF_DIAL_INFO = "fitcloud_dial_info";
+    public static final String PREF_SHAPE = "fitcloud_shape";
+
     public static final byte KEY_SET_TIME = 1;
     public static final byte KEY_SET_ALARMS = 2;
     public static final byte KEY_ALARMS_REQUEST = 3;

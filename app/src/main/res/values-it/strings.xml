@@ -3892,4 +3892,30 @@
     <string name="upload_music">Carica musica</string>
     <string name="step_length">Lunghezza Passo</string>
     <string name="blood_pressure_export_date">Data</string>
+    <string name="astro_faces_title">Quadranti astronomici</string>
+    <string name="astro_face_astrolabe">Astrolabio (la tua latitudine)</string>
+    <string name="astro_face_orloj">Orologio astronomico di Praga</string>
+    <string name="astro_face_moon">Fase lunare</string>
+    <string name="astro_face_refresh">Tieni aggiornato il cielo sull\'orologio</string>
+    <string name="astro_face_send">Invia all\'orologio</string>
+    <string name="astro_face_preparing">Preparo il quadrante…</string>
+    <string name="astro_face_sent">Inviato: segui l\'avanzamento nella notifica</string>
+    <string name="astro_face_error">Invio non riuscito: %s</string>
+    <string name="astro_face_not_connected">Prima collega l\'orologio</string>
+    <string name="fitcloud_dial_installing">Installo il quadrante…</string>
+    <string name="fitcloud_dial_done">Quadrante installato</string>
+    <string name="fitcloud_dial_failed">Installazione del quadrante non riuscita: %s</string>
+    <string name="fitcloud_dial_busy">Un quadrante è già in installazione</string>
+    <string name="fitcloud_dial_bad_file">Questo file non è un quadrante FitCloud (manca l\'intestazione TOPSTEP)</string>
+    <string name="fitcloud_dial_transport_unsupported">Questo orologio non offre il canale OTA TopStep: i quadranti non si possono ancora inviare</string>
+    <string name="fitcloud_dial_watch_refused">L\'orologio non è pronto per un quadrante (codice %d)</string>
+    <string name="fitcloud_dial_ready">Il quadrante sostituirà quello nel primo slot libero dell\'orologio.</string>
+    <string-array name="astro_face_refresh_entries">
+        <item>Mai</item>
+        <item>Ogni 15 minuti</item>
+        <item>Ogni 30 minuti</item>
+        <item>Ogni ora</item>
+        <item>Ogni 3 ore</item>
+        <item>Una volta al giorno</item>
+    </string-array>
 </resources>

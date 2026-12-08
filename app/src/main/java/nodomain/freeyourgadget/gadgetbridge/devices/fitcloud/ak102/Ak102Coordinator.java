@@ -27,6 +27,13 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
+import android.net.Uri;
+import android.os.Bundle;
+import nodomain.freeyourgadget.gadgetbridge.devices.InstallHandler;
+import android.content.Intent;
+import java.util.Collections;
+import nodomain.freeyourgadget.gadgetbridge.devices.DeviceCardAction;
+import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.watchface.AstroFacesActivity;
 import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsCustomizer;
 import nodomain.freeyourgadget.gadgetbridge.devices.AbstractBLEDeviceCoordinator;
@@ -222,6 +229,47 @@ public class Ak102Coordinator extends AbstractBLEDeviceCoordinator {
     @Override
     public boolean supportsCalendarEvents(@NonNull GBDevice device) {
         return false;
+    }
+
+    @Override
+    public List<DeviceCardAction> getCustomActions() {
+        return Collections.singletonList(new DeviceCardAction() {
+            @NonNull
+            @Override
+            public String getId() {
+                return "astro_faces";
+            }
+
+            @Override
+            public int getIcon(@NonNull final GBDevice device) {
+                return R.drawable.ic_watchface;
+            }
+
+            @NonNull
+            @Override
+            public String getDescription(@NonNull final GBDevice device, @NonNull final Context context) {
+                return context.getString(R.string.astro_faces_title);
+            }
+
+            @Override
+            public void onClick(@NonNull final GBDevice device, @NonNull final Context context) {
+                final Intent intent = new Intent(context, AstroFacesActivity.class);
+                intent.putExtra(GBDevice.EXTRA_DEVICE, device);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(intent);
+            }
+        });
+    }
+
+    @Override
+    public boolean supportsFlashing(@NonNull final GBDevice device) {
+        return true;
+    }
+
+    @Override
+    public InstallHandler findInstallHandler(final Uri uri, final Bundle options, final Context context) {
+        final FitCloudDialInstallHandler handler = new FitCloudDialInstallHandler(uri, context);
+        return handler.isValid() ? handler : null;
     }
 
     @Override

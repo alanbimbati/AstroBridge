@@ -132,6 +132,13 @@ android {
             dimension = "device_type"
         }
 
+        create("astro") {
+            dimension = "device_type"
+            applicationId = "it.astrobridge.app"
+            versionNameSuffix = "-astro"
+            buildConfigField("boolean", "INTERNET_ACCESS", "true")
+        }
+
         create("banglejs") {
             dimension = "device_type"
             applicationId = "com.espruino.gadgetbridge"

@@ -2561,6 +2561,7 @@
     <string name="devicetype_ak102" translatable="false">AK102</string>
     <string name="devicetype_ak75_pro" translatable="false">AK75 PRO</string>
     <string name="devicetype_ak86" translatable="false">AK86</string>
+    <string name="devicetype_ef14" translatable="false">EF14</string>
     <string name="devicetype_domyos_t540" translatable="false">Domyos T540</string>
     <string name="devicetype_concept2_pm5" translatable="false">Concept2 PM5</string>
     <string name="devicetype_even_realities_g1" translatable="false">Even Realities G1</string>
@@ -6922,4 +6923,30 @@ The result is the average of all the measurements.</string>
     <string name="magic_touch_head_init_title">Massage head init</string>
     <string name="magic_touch_unplug_charger">Unplug the charger to control the massager</string>
     <string name="magic_touch_turn_on_first">Turn the massager on first</string>
+    <string name="fitcloud_dial_installing">Installing watch face…</string>
+    <string name="fitcloud_dial_done">Watch face installed</string>
+    <string name="fitcloud_dial_failed">Watch face install failed: %s</string>
+    <string name="fitcloud_dial_ready">The watch face will replace the one in the first free slot of the watch.</string>
+    <string name="fitcloud_dial_busy">A watch face is already being installed</string>
+    <string name="fitcloud_dial_bad_file">This file is not a FitCloud watch face (missing TOPSTEP header)</string>
+    <string name="fitcloud_dial_transport_unsupported">This watch does not offer the TopStep OTA channel, so watch faces cannot be sent yet</string>
+    <string name="fitcloud_dial_watch_refused">The watch is not ready for a watch face (code %d)</string>
+    <string name="astro_faces_title">Astronomical watch faces</string>
+    <string name="astro_face_astrolabe">Astrolabe (your latitude)</string>
+    <string name="astro_face_orloj">Prague astronomical clock</string>
+    <string name="astro_face_moon">Moon phase</string>
+    <string name="astro_face_refresh">Keep the sky up to date on the watch</string>
+    <string name="astro_face_send">Send to watch</string>
+    <string name="astro_face_preparing">Preparing the watch face…</string>
+    <string name="astro_face_sent">Sent: follow the progress in the notification</string>
+    <string name="astro_face_error">Could not send: %s</string>
+    <string name="astro_face_not_connected">Connect the watch first</string>
+    <string-array name="astro_face_refresh_entries">
+        <item>Never</item>
+        <item>Every 15 minutes</item>
+        <item>Every 30 minutes</item>
+        <item>Every hour</item>
+        <item>Every 3 hours</item>
+        <item>Once a day</item>
+    </string-array>
 </resources>
