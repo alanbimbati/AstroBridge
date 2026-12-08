@@ -44,6 +44,7 @@ public final class AstroFaceSender {
     public static final String PREF_FACE = "astro_face";
     public static final String PREF_REFRESH_MINUTES = "astro_face_refresh_minutes";
     public static final String PREF_TEMPLATE_INDEX = "astro_face_template";
+    private static final String PREF_TEMPLATE_GUI = "astro_face_template_gui";
 
     // Milan, used until the user sets a location in the Gadgetbridge settings.
     private static final float DEFAULT_LATITUDE = 45.4642f;
@@ -80,7 +81,7 @@ public final class AstroFaceSender {
     public static void send(final Context context, final GBDevice device) throws IOException {
         final SharedPreferences prefs = GBApplication.getDeviceSpecificSharedPrefs(device.getAddress());
         final byte[] template = loadTemplate(context, prefs);
-        final boolean gui = FitCloudGuiDialPatcher.isGuiTemplate(template);
+        final boolean gui = FitCloudGuiDialPatcher.isContainer(template) || prefs.getBoolean(PREF_TEMPLATE_GUI, false);
         final FitCloudDialPatcher.Size bg = gui ? FitCloudGuiDialPatcher.backgroundSize(template) : FitCloudDialPatcher.backgroundSize(template);
         final FitCloudDialPatcher.Size pv = gui ? FitCloudGuiDialPatcher.previewSize(template) : FitCloudDialPatcher.previewSize(template);
         final boolean round = isRound(prefs, bg.width, bg.height);
@@ -107,8 +108,10 @@ public final class AstroFaceSender {
         }
         final List<FitCloudDialTemplates.Template> templates;
         try {
-            final List<FitCloudDialTemplates.Template> gui = guiTemplates(info);
+            final List<FitCloudDialTemplates.Template> gui =
+                    FitCloudDialTemplates.listCustomGui(info.lcd, info.toolVersion, guiPlatform(deviceInfo(prefs)));
             templates = !gui.isEmpty() ? gui : FitCloudDialTemplates.listCustom(info.lcd, info.toolVersion);
+            prefs.edit().putBoolean(PREF_TEMPLATE_GUI, !gui.isEmpty()).apply();
         } catch (final IOException e) {
             LOG.warn("Template list failed, trying the cache", e);
             return cachedOr(context, context.getString(R.string.astro_face_template_download_failed, e.getMessage()));
@@ -143,11 +146,6 @@ public final class AstroFaceSender {
     private static byte[] deviceInfo(final SharedPreferences prefs) {
         final String hex = prefs.getString(Ak102Constants.PREF_DEVICE_INFO, null);
         return hex == null ? null : GB.hexStringToByteArray(hex);
-    }
-
-    // Only 568x GUI templates come in a TOPSTEP container, the one format our OTA path can send.
-    private static List<FitCloudDialTemplates.Template> guiTemplates(final FitCloudDialInfo info) throws IOException {
-        return FitCloudDialTemplates.listCustomGui(info.lcd, info.toolVersion, "gui-5681");
     }
 
     /** FitCloudPro's chip-family detection from the device-info blob, mapped to the server's name. */

@@ -22,11 +22,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Writes a background and a preview into a FitCloud "GUI" custom-dial template in a TOPSTEP
- * container (568x watches, e.g. EF14). Only the uncompressed BMP/RGB565 image format is handled.
+ * Writes a background and a preview into a FitCloud "GUI" custom-dial template: TOPSTEP containers
+ * (568x) and plain Realtek 8762 ones (e.g. EF14). Compressed (PAR/RLE) images are not handled.
  */
 public final class FitCloudGuiDialPatcher {
-    private static final int BASE = 1024;
+    private static final int CONTAINER_BASE = 1024;
+    private static final int REALTEK_BASE = 1536;
+    private static final int BPP_RGB565_ROWS = 1;
+    private static final int BPP_PALETTE_ROWS = 8;
+    private static final int PALETTE_CAPACITY = 256;
     private static final int CONTROL_BACKGROUND = 0;
     private static final int CONTROL_PREVIEW = 6;
     private static final int BPP_BMP = 14;
@@ -36,9 +40,13 @@ public final class FitCloudGuiDialPatcher {
     private FitCloudGuiDialPatcher() {
     }
 
-    public static boolean isGuiTemplate(final byte[] b) {
-        return b.length > BASE + 64 && "TOPSTEP".equals(new String(b, 0, 7, StandardCharsets.US_ASCII))
+    static boolean isContainer(final byte[] b) {
+        return b.length > CONTAINER_BASE + 64 && "TOPSTEP".equals(new String(b, 0, 7, StandardCharsets.US_ASCII))
                 && u32(b, 12) == b.length;
+    }
+
+    private static int base(final byte[] b) {
+        return isContainer(b) ? CONTAINER_BASE : REALTEK_BASE;
     }
 
     public static FitCloudDialPatcher.Size backgroundSize(final byte[] b) throws IOException {
@@ -55,18 +63,24 @@ public final class FitCloudGuiDialPatcher {
         final byte[] b = template.clone();
         write(b, find(b, CONTROL_BACKGROUND), background);
         write(b, find(b, CONTROL_PREVIEW), preview);
-        final int crc = crc16(b, BASE, b.length);
-        b[16] = (byte) crc;
-        b[17] = (byte) (crc >> 8);
+        if (isContainer(b)) {
+            final int crc = crc16(b, CONTAINER_BASE, b.length);
+            b[16] = (byte) crc;
+            b[17] = (byte) (crc >> 8);
+        } else {
+            FitCloudDialPatcher.writeCrc(b);
+        }
         return b;
     }
 
     private static final class Image {
+        final int bpp;
         final int width;
         final int height;
         final int address;
 
-        Image(final int width, final int height, final int address) {
+        Image(final int bpp, final int width, final int height, final int address) {
+            this.bpp = bpp;
             this.width = width;
             this.height = height;
             this.address = address;
@@ -74,13 +88,14 @@ public final class FitCloudGuiDialPatcher {
     }
 
     private static Image find(final byte[] b, final int controlType) throws IOException {
-        final int header = BASE + (int) u32(b, BASE + 16);
+        final int base = base(b);
+        final int header = base + (int) u32(b, base + 16);
         final int controls = (int) u32(b, header);
         final int count = u16(b, header + 4);
         final int recordSize = u16(b, header + 6);
         final int bitmapTable = (int) u32(b, header + 8);
         for (int i = 0; i < count; i++) {
-            final int c = BASE + controls + i * recordSize;
+            final int c = base + controls + i * recordSize;
             final int type = b[c + 1] & 0xFF;
             final boolean match = controlType == CONTROL_BACKGROUND
                     ? type == CONTROL_BACKGROUND && b[c + 17] == 0
@@ -88,20 +103,69 @@ public final class FitCloudGuiDialPatcher {
             if (!match) {
                 continue;
             }
-            final int entry = BASE + bitmapTable + u16(b, c + 12) * 12 + 2;
+            final int entry = base + bitmapTable + u16(b, c + 12) * 12 + 2;
             final int bpp = b[entry] & 0xFF;
             final int format = b[entry + 1] & 0xFF;
-            if (bpp != BPP_BMP || format != FORMAT_BMP) {
+            if (bpp != BPP_RGB565_ROWS && bpp != BPP_PALETTE_ROWS && !(bpp == BPP_BMP && format == FORMAT_BMP)) {
                 throw new IOException("unsupported GUI image format bpp=" + bpp + " cf=" + format);
             }
-            return new Image(u16(b, entry + 2), u16(b, entry + 4), BASE + (int) u32(b, entry + 6));
+            return new Image(bpp, u16(b, entry + 2), u16(b, entry + 4), base + (int) u32(b, entry + 6));
         }
         throw new IOException("GUI template has no " + (controlType == CONTROL_BACKGROUND ? "background" : "preview"));
     }
 
-    // Bottom-up 16-bit BMP with RGB565 bit fields, alpha premultiplied, rows padded to 4 bytes.
     private static void write(final byte[] b, final Image image, final Bitmap source) {
         final Bitmap scaled = FitCloudDialPatcher.cover(source, image.width, image.height);
+        if (image.bpp == BPP_RGB565_ROWS) {
+            writeRgb565Rows(b, image, scaled);
+        } else if (image.bpp == BPP_PALETTE_ROWS) {
+            writePaletteRows(b, image, scaled);
+        } else {
+            writeBmp(b, image, scaled);
+        }
+    }
+
+    // Row table of u32 offsets (relative to the base) in front of the pixels; RGB565 high byte first.
+    private static void writeRgb565Rows(final byte[] b, final Image image, final Bitmap scaled) {
+        final int base = base(b);
+        final int[] pixels = new int[image.width];
+        for (int y = 0; y < image.height; y++) {
+            scaled.getPixels(pixels, 0, image.width, 0, y, image.width, 1);
+            final int row = base + (int) u32(b, image.address + y * 4);
+            for (int x = 0; x < image.width; x++) {
+                final int p = (pixels[x] >>> 24) <= 90 ? 0 : pixels[x];
+                b[row + x * 2] = (byte) (((p >> 16) & 0xF8) | ((p >> 13) & 0x07));
+                b[row + x * 2 + 1] = (byte) (((p >> 5) & 0xE0) | ((p & 0xFF) >> 3));
+            }
+        }
+    }
+
+    // Same row table, then [count u16][0 0][count RGB565 colours] before the rows; one index per pixel.
+    private static void writePaletteRows(final byte[] b, final Image image, final Bitmap scaled) {
+        final int base = base(b);
+        final int[] all = new int[image.width * image.height];
+        scaled.getPixels(all, 0, image.width, 0, 0, image.width, image.height);
+        final int[] palette = Palette.of(all, PALETTE_CAPACITY);
+        final int at = image.address + (image.height + 1) * 4;
+        b[at] = (byte) palette.length;
+        b[at + 1] = (byte) (palette.length >> 8);
+        b[at + 2] = 0;
+        b[at + 3] = 0;
+        for (int i = 0; i < palette.length; i++) {
+            final int p = palette[i];
+            b[at + 4 + i * 2] = (byte) (((p >> 16) & 0xF8) | ((p >> 13) & 0x07));
+            b[at + 5 + i * 2] = (byte) (((p >> 5) & 0xE0) | ((p & 0xFF) >> 3));
+        }
+        for (int y = 0; y < image.height; y++) {
+            final int row = base + (int) u32(b, image.address + y * 4);
+            for (int x = 0; x < image.width; x++) {
+                b[row + x] = (byte) Palette.nearest(palette, all[y * image.width + x]);
+            }
+        }
+    }
+
+    // Bottom-up 16-bit BMP with RGB565 bit fields, alpha premultiplied, rows padded to 4 bytes.
+    private static void writeBmp(final byte[] b, final Image image, final Bitmap scaled) {
         final int rowBytes = ((image.width + 1) / 2) * 4;
         writeBmpHeader(b, image.address, image.width, image.height, rowBytes * image.height);
         final int[] pixels = new int[image.width];

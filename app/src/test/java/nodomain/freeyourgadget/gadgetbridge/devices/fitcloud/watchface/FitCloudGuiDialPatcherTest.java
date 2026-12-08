@@ -1,7 +1,7 @@
 package nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.watchface;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assume.assumeTrue;
 
 import android.graphics.Bitmap;
@@ -31,9 +31,13 @@ public class FitCloudGuiDialPatcherTest extends TestBase {
         final String path = System.getenv("ASTRO_GUI_TEMPLATE");
         assumeTrue(path != null);
         final byte[] template = Files.readAllBytes(new File(path).toPath());
-        assertTrue(FitCloudGuiDialPatcher.isGuiTemplate(template));
-
-        assertEquals((template[16] & 0xFF) | (template[17] & 0xFF) << 8, FitCloudGuiDialPatcher.crc16(template, 1024, template.length));
+        if (FitCloudGuiDialPatcher.isContainer(template)) {
+            assertEquals((template[16] & 0xFF) | (template[17] & 0xFF) << 8, FitCloudGuiDialPatcher.crc16(template, 1024, template.length));
+        } else {
+            final byte[] copy = template.clone();
+            FitCloudDialPatcher.writeCrc(copy);
+            assertArrayEquals(template, copy);
+        }
 
         final FitCloudDialPatcher.Size bg = FitCloudGuiDialPatcher.backgroundSize(template);
         final FitCloudDialPatcher.Size pv = FitCloudGuiDialPatcher.previewSize(template);
