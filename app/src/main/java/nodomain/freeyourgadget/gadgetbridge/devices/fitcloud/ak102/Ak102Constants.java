@@ -41,6 +41,13 @@ public final class Ak102Constants {
     public static final UUID UUID_OTA_SERVICE = UUID.fromString("00009966-3c17-d293-8e48-14fe2e4da212");
     public static final UUID UUID_OTA_WRITE = UUID.fromString("0000ffb1-0000-1000-8000-00805f9b34fb");
     public static final UUID UUID_OTA_NOTIFY = UUID.fromString("0000ffb2-0000-1000-8000-00805f9b34fb");
+    // Realtek RTL8762 DFU (Realsil SDK), used for watch faces on watches without the TopStep OTA.
+    public static final UUID UUID_REALTEK_OTA_SERVICE = UUID.fromString("0000d0ff-3c17-d293-8e48-14fe2e4da212");
+    public static final UUID UUID_REALTEK_DEVICE_INFO = UUID.fromString("0000fff1-0000-1000-8000-00805f9b34fb");
+    public static final UUID UUID_REALTEK_PROTOCOL_TYPE = UUID.fromString("0000fff3-0000-1000-8000-00805f9b34fb");
+    public static final UUID UUID_REALTEK_DFU_SERVICE = UUID.fromString("00006287-3c17-d293-8e48-14fe2e4da212");
+    public static final UUID UUID_REALTEK_DFU_DATA = UUID.fromString("00006387-3c17-d293-8e48-14fe2e4da212");
+    public static final UUID UUID_REALTEK_DFU_CONTROL = UUID.fromString("00006487-3c17-d293-8e48-14fe2e4da212");
     public static final int FEATURE_PLATFORM_OTA = 534;
     public static final int FEATURE_DIAL_3BYTE_NUMBER = 286;
     public static final int FEATURE_DIAL_SLOTS = 284;
