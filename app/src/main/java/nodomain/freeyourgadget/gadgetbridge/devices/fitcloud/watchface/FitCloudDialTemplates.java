@@ -107,6 +107,11 @@ public final class FitCloudDialTemplates {
         return data;
     }
 
+    public static boolean hasCached(final Context context) {
+        final File[] files = new File(context.getFilesDir(), "fitcloud_templates").listFiles();
+        return files != null && files.length > 0;
+    }
+
     /** The most recently downloaded template, for refreshes while offline. */
     public static byte[] latestCached(final Context context) throws IOException {
         final File[] files = new File(context.getFilesDir(), "fitcloud_templates").listFiles();

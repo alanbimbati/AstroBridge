@@ -32,6 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
+import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak102.Ak102Constants;
 import nodomain.freeyourgadget.gadgetbridge.devices.fitcloud.ak102.FitCloudDialInfo;
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
@@ -104,19 +105,33 @@ public final class AstroFaceSender {
         final String hex = prefs.getString(Ak102Constants.PREF_DIAL_INFO, null);
         final FitCloudDialInfo info = hex == null ? null : FitCloudDialInfo.parse(GB.hexStringToByteArray(hex), null);
         if (info == null) {
-            return FitCloudDialTemplates.latestCached(context);
+            return cachedOr(context, context.getString(R.string.astro_face_no_dial_info));
         }
+        final List<FitCloudDialTemplates.Template> templates;
         try {
-            final List<FitCloudDialTemplates.Template> templates = FitCloudDialTemplates.listCustom(info.lcd, info.toolVersion);
-            if (templates.isEmpty()) {
-                throw new IOException("no custom dial template for lcd " + info.lcd + " / tool " + info.toolVersion);
-            }
-            final int index = Math.min(prefs.getInt(PREF_TEMPLATE_INDEX, 0), templates.size() - 1);
+            templates = FitCloudDialTemplates.listCustom(info.lcd, info.toolVersion);
+        } catch (final IOException e) {
+            LOG.warn("Template list failed, trying the cache", e);
+            return cachedOr(context, context.getString(R.string.astro_face_template_download_failed, e.getMessage()));
+        }
+        if (templates.isEmpty()) {
+            return cachedOr(context, context.getString(R.string.astro_face_no_template, info.lcd, info.toolVersion));
+        }
+        final int index = Math.min(prefs.getInt(PREF_TEMPLATE_INDEX, 0), templates.size() - 1);
+        try {
             return FitCloudDialTemplates.fetch(context, templates.get(index));
         } catch (final IOException e) {
             LOG.warn("Template download failed, trying the cache", e);
-            return FitCloudDialTemplates.latestCached(context);
+            return cachedOr(context, context.getString(R.string.astro_face_template_download_failed, e.getMessage()));
         }
+    }
+
+    // Offline refreshes reuse the last template; without one, the real cause is what the user needs to see.
+    private static byte[] cachedOr(final Context context, final String reason) throws IOException {
+        if (!FitCloudDialTemplates.hasCached(context)) {
+            throw new IOException(reason);
+        }
+        return FitCloudDialTemplates.latestCached(context);
     }
 
     static boolean isTopStepContainer(final byte[] data) {

@@ -1,9 +1,9 @@
 repository: https://github.com/alanbimbati/AstroBridge
 release_source: ./app/build/outputs/apk/astro/release/AstroBridge-release.apk
 name: AstroBridge
-summary: Free companion app for FitCloud/TopStep smartwatches (EF14, AK102, Colmi i31…) with astronomical watch faces — a Gadgetbridge fork, no account, no cloud.
+summary: Gadgetbridge with astronomical watch faces — free companion app for FitCloud/TopStep smartwatches (EF14, AK102, Colmi i31…) with astronomical watch faces — a Gadgetbridge fork, no account, no cloud.
 description: |
-  **AstroBridge** collega il tuo smartwatch FitCloud/TopStep (quelli dell'app FitCloudPro, come EF14, AK102, AK86, AK75 Pro, Colmi i31) senza account e senza cloud, e aggiunge quadranti astronomici.
+  **AstroBridge** è Gadgetbridge (sul telefono si chiama così) con in più l'invio di quadranti astronomici. Collega il tuo smartwatch FitCloud/TopStep (quelli dell'app FitCloudPro, come EF14, AK102, AK86, AK75 Pro, Colmi i31) senza account e senza cloud, e aggiunge quadranti astronomici.
 
   - **Quadranti astronomici**: un astrolabio vero calcolato per la tua latitudine (orizzonte, almucantarat, rete con eclittica, stelle principali, Sole e Luna nella posizione reale), l'orologio astronomico di Praga (ore boeme che seguono il tramonto, ore ineguali, zodiaco, mano stellare) e la fase lunare.
   - **Cielo aggiornato**: il quadrante si rigenera da solo ogni 15 minuti, ogni ora o una volta al giorno, così il cielo sull'orologio segue quello vero.
