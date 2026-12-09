@@ -134,6 +134,7 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
     private BluetoothGattCharacteristic realtekControl;
     private BluetoothGattCharacteristic realtekData;
     private byte[] realtekDeviceInfo;
+    private byte[] realtekProtocolType;
     private boolean pendingRealtek;
     private final RealtekDfuSender realtekSender = new RealtekDfuSender(new RealtekIo());
 
@@ -221,6 +222,7 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
             return true;
         }
         if (Ak102Constants.UUID_REALTEK_PROTOCOL_TYPE.equals(characteristic.getUuid())) {
+            realtekProtocolType = value;
             LOG.info("Realtek OTA protocol type: {}", GB.hexdump(value));
             return true;
         }
@@ -2759,6 +2761,7 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
             return;
         }
         realtekDeviceInfo = null;
+        realtekProtocolType = null;
         final TransactionBuilder builder = createTransactionBuilder("realtek-dfu-prepare");
         builder.notify(realtekControl, true);
         final BluetoothGattCharacteristic info = getCharacteristic(Ak102Constants.UUID_REALTEK_DEVICE_INFO);
@@ -2769,7 +2772,7 @@ public class Ak102DeviceSupport extends AbstractBTLESingleDeviceSupport {
         if (protocol != null) {
             builder.read(protocol);
         }
-        builder.run(() -> realtekSender.start(file, realtekDeviceInfo, getMTU()));
+        builder.run(() -> realtekSender.start(file, realtekDeviceInfo, realtekProtocolType, getMTU()));
         builder.queue();
     }
 

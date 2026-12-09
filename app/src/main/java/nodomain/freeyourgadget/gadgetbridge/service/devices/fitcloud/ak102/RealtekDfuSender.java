@@ -31,7 +31,7 @@ import nodomain.freeyourgadget.gadgetbridge.util.GB;
 
 /**
  * Realtek RTL8762 "silent" GATT DFU (DFU service 6287: control point 6487, data 6387), as the
- * Realsil SDK in FitCloudPro does it for watch faces, protocol type 0.
+ * Realsil SDK in FitCloudPro does it for watch faces.
  */
 public final class RealtekDfuSender {
     private static final Logger LOG = LoggerFactory.getLogger(RealtekDfuSender.class);
@@ -84,6 +84,8 @@ public final class RealtekDfuSender {
     private int chunk;
     private int pendingLength;
     private int retries;
+    private boolean skipHeader;
+    private int protocol;
     private final Runnable timeout = this::onTimeout;
 
     public RealtekDfuSender(final Io io) {
@@ -104,26 +106,42 @@ public final class RealtekDfuSender {
         return f.length >= b + 1024 && u32(f, b + 8) + 1024 == f.length - b;
     }
 
-    /** {@code deviceInfo} is the OTA service FFF1 value (may be null); {@code mtu} the link MTU. */
-    public void start(final byte[] image, final byte[] deviceInfo, final int mtu) {
-        handler.post(() -> begin(image, deviceInfo, mtu));
+    /**
+     * {@code deviceInfo} is the OTA service FFF1 value and {@code protocolType} the FFF3 one
+     * (either may be null); {@code mtu} the link MTU.
+     */
+    public void start(final byte[] image, final byte[] deviceInfo, final byte[] protocolType, final int mtu) {
+        handler.post(() -> begin(image, deviceInfo, protocolType, mtu));
     }
 
-    private void begin(final byte[] image, final byte[] deviceInfo, final int mtu) {
+    private static int type(final byte[] protocolType) {
+        return protocolType != null && protocolType.length >= 2 ? u16(protocolType, 0) : 0;
+    }
+
+    /** The SDK parses FFF1 per protocol type: types 0x14/0x15 keep the flags in byte 2, the others in byte 3. */
+    static int flags(final byte[] deviceInfo, final byte[] protocolType) {
+        final int type = type(protocolType);
+        final int at = type == 0x14 || type == 0x15 ? 2 : 3;
+        return deviceInfo != null && deviceInfo.length > at ? deviceInfo[at] & 0xFF : 0;
+    }
+
+    private void begin(final byte[] image, final byte[] deviceInfo, final byte[] protocolType, final int mtu) {
         file = image;
         base = imageOffset(image);
         end = image.length;
         imageId = u16(image, base + 4);
-        flags = deviceInfo != null && deviceInfo.length > 3 ? deviceInfo[3] & 0xFF : 0;
-        maxBuffer = deviceInfo != null && deviceInfo.length > 5 ? Math.max(16, u16(deviceInfo, 4)) : 0;
+        flags = flags(deviceInfo, protocolType);
+        protocol = type(protocolType);
+        // Protocol 0x14 streams the image from offset 0, header included; the older tasks skip it.
+        skipHeader = protocol != 0x14;
+        maxBuffer = 0;
         chunk = Math.max(16, (mtu - 3) / 16 * 16);
         retries = 0;
-        LOG.info("Realtek DFU: image 0x{} ic {} {} bytes from {}, flags 0x{}, max buffer {}",
-                Integer.toHexString(imageId), image[base], end - base, base, Integer.toHexString(flags), maxBuffer);
+        LOG.info("Realtek DFU: image 0x{} ic {} {} bytes from {}, flags 0x{}, chunk {}",
+                Integer.toHexString(imageId), image[base], end - base, base, Integer.toHexString(flags), chunk);
         if ((flags & FLAG_BUFFER_CHECK) != 0) {
             send(State.BUFFER_CHECK, BUFFER_CHECK_TIMEOUT_MS, OP_BUFFER_CHECK);
         } else {
-            maxBuffer = 0;
             requestImageInfo();
         }
     }
@@ -144,7 +162,7 @@ public final class RealtekDfuSender {
         }
         final int op = v[1] & 0xFF;
         final int status = v.length > 2 ? v[2] & 0xFF : -1;
-        LOG.debug("Realtek DFU reply op {} status {} in {}", op, status, state);
+        LOG.debug("Realtek DFU reply {} in {}", GB.hexdump(v), state);
         switch (state) {
             case BUFFER_CHECK:
                 if (op != OP_BUFFER_CHECK) {
@@ -152,11 +170,12 @@ public final class RealtekDfuSender {
                 }
                 handler.removeCallbacks(timeout);
                 if (status == STATUS_OK && v.length >= 7) {
-                    maxBuffer = Math.max(16, u16(v, 3));
+                    maxBuffer = Math.max(32, u16(v, 3));
                     chunk = Math.min(chunk, Math.max(16, (u16(v, 5) - 3) / 16 * 16));
                 } else {
                     maxBuffer = 0;
                 }
+                LOG.info("Realtek DFU: buffer check {}, max buffer {}, chunk {}", status, maxBuffer, chunk);
                 requestImageInfo();
                 return;
             case IMAGE_INFO:
@@ -202,8 +221,9 @@ public final class RealtekDfuSender {
     }
 
     private void sendImage() {
-        io.writeControl(new byte[]{OP_OFFSET, (byte) imageId, (byte) (imageId >> 8), HEADER, 0, 0, 0});
-        position = base + HEADER;
+        final int offset = skipHeader ? HEADER : 0;
+        io.writeControl(new byte[]{OP_OFFSET, (byte) imageId, (byte) (imageId >> 8), (byte) offset, 0, 0, 0});
+        position = base + offset;
         if (maxBuffer > 0) {
             state = State.BUFFERS;
             sendBuffer();
@@ -211,6 +231,7 @@ public final class RealtekDfuSender {
         }
         // Plain mode: 20-byte packets, no acknowledgement until validation.
         state = State.VALIDATE;
+        arm(REPLY_TIMEOUT_MS);
         while (position < end) {
             final int n = Math.min(PLAIN_BATCH, end - position);
             final byte[] batch = Arrays.copyOfRange(file, position, position + n);
@@ -220,7 +241,10 @@ public final class RealtekDfuSender {
             position += n;
             final int percent = progress(position);
             final boolean last = position >= end;
-            io.writeData(batch, PLAIN_PACKET, () -> handler.post(last ? this::validate : () -> io.onProgress(percent)));
+            io.writeData(batch, PLAIN_PACKET, () -> handler.post(last ? this::validate : () -> {
+                arm(REPLY_TIMEOUT_MS);
+                io.onProgress(percent);
+            }));
         }
     }
 
@@ -229,14 +253,19 @@ public final class RealtekDfuSender {
             validate();
             return;
         }
-        pendingLength = Math.min(maxBuffer, end - position);
+        // Like the SDK, the first buffer stops at maxBuffer so later ones stay aligned to it.
+        final int room = position == base + HEADER ? maxBuffer - HEADER : maxBuffer;
+        pendingLength = Math.min(room, end - position);
         final byte[] buffer = Arrays.copyOfRange(file, position, position + pendingLength);
         encryptRange(buffer, 0, buffer.length);
         final int crc = checksum(buffer);
         final int length = pendingLength;
+        arm(REPLY_TIMEOUT_MS);
         io.writeData(buffer, chunk, () -> handler.post(() -> {
             arm(REPLY_TIMEOUT_MS);
-            io.writeControl(new byte[]{OP_BUFFER_CRC, (byte) length, (byte) (length >> 8), (byte) crc, (byte) (crc >> 8)});
+            final byte[] cmd = {OP_BUFFER_CRC, (byte) length, (byte) (length >> 8), (byte) crc, (byte) (crc >> 8)};
+            LOG.debug("Realtek DFU buffer at {}: {}", position - base, GB.hexdump(cmd));
+            io.writeControl(cmd);
         }));
     }
 
@@ -260,12 +289,18 @@ public final class RealtekDfuSender {
 
     private void validate() {
         final long size = end - base;
-        send(State.VALIDATE, Math.max(30000, 5000 + 4000 * (size / (1024 * 1024) + 1)), OP_VALIDATE, imageId, imageId >> 8);
+        final long timeoutMs = Math.max(30000, 5000 + 4000 * (size / (1024 * 1024) + 1));
+        if (protocol == 0x14 || protocol == 0x15) {
+            // Trailing 1 = last image of the session; the watch rejects the 3-byte form.
+            send(State.VALIDATE, timeoutMs, OP_VALIDATE, imageId, imageId >> 8, 1);
+        } else {
+            send(State.VALIDATE, timeoutMs, OP_VALIDATE, imageId, imageId >> 8);
+        }
     }
 
     private void activate() {
         state = State.IDLE;
-        io.writeControl(new byte[]{OP_ACTIVATE});
+        io.writeControl(protocol == 0x14 ? new byte[]{OP_ACTIVATE, 0} : new byte[]{OP_ACTIVATE});
         io.onProgress(100);
         io.onFinished(true, null);
     }

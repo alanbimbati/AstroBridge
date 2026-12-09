@@ -6,6 +6,8 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
+import nodomain.freeyourgadget.gadgetbridge.util.GB;
+
 public class RealtekDfuSenderTest {
     @Test
     public void checksumXorsWordsAndSwapsBytes() {
@@ -24,5 +26,14 @@ public class RealtekDfuSenderTest {
         assertTrue(RealtekDfuSender.isImage(f));
         f[512 + 8]++;
         assertFalse(RealtekDfuSender.isImage(f));
+    }
+
+    @Test
+    public void flagsFollowProtocolType() {
+        // EF14: FFF1 as read from the watch, protocol type 0x0014
+        final byte[] info = GB.hexStringToByteArray("0B001D005A0100F70000000000");
+        assertEquals(0x1D, RealtekDfuSender.flags(info, new byte[]{0x14, 0}));
+        assertEquals(0x00, RealtekDfuSender.flags(info, new byte[]{0x10, 0}));
+        assertEquals(0x00, RealtekDfuSender.flags(null, null));
     }
 }
