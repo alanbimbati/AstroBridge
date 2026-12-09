@@ -6933,7 +6933,7 @@ The result is the average of all the measurements.</string>
     <string name="fitcloud_dial_watch_refused">The watch is not ready for a watch face (code %d)</string>
     <string name="prefs_find_phone_torch">Find phone turns on the flashlight</string>
     <string name="prefs_find_phone_torch_summary">"Find phone" on the watch toggles the phone flashlight instead of ringing</string>
-    <string name="astro_faces_title">Astronomical watch faces</string>
+    <string name="astro_faces_title">Watch faces</string>
     <string name="astro_face_astrolabe">Astrolabe (your latitude)</string>
     <string name="astro_face_orloj">Prague astronomical clock</string>
     <string name="astro_face_moon">Moon phase</string>
@@ -6945,7 +6945,6 @@ The result is the average of all the measurements.</string>
     <string name="astro_face_gallery_hint">Tap for a preview, long-press to put it on your wrist right away</string>
     <string name="astro_face_on_watch">On your wrist</string>
     <string name="astro_face_sending_named">Sending %s to the watch…</string>
-    <string name="astro_face_refresh">Keep the sky up to date on the watch</string>
     <string name="astro_face_send">Send to watch</string>
     <string name="astro_face_preparing">Preparing the watch face…</string>
     <string name="astro_face_sent">Sent: follow the progress in the notification</string>
@@ -6954,10 +6953,4 @@ The result is the average of all the measurements.</string>
     <string name="astro_face_no_template">TopStep has no custom-face template for this watch (screen %1$d, tool %2$s)</string>
     <string name="astro_face_template_download_failed">Could not download the face template: %s</string>
     <string name="astro_face_not_connected">Connect the watch first</string>
-    <string-array name="astro_face_refresh_entries">
-        <item>Never</item>
-        <item>Every 3 hours</item>
-        <item>Every 6 hours</item>
-        <item>Once a day</item>
-    </string-array>
 </resources>

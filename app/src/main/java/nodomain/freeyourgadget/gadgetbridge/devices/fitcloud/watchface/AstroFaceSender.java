@@ -42,14 +42,13 @@ public final class AstroFaceSender {
     private static final Logger LOG = LoggerFactory.getLogger(AstroFaceSender.class);
 
     public static final String PREF_FACE = "astro_face";
-    public static final String PREF_REFRESH_MINUTES = "astro_face_refresh_minutes";
     public static final String PREF_TEMPLATE_INDEX = "astro_face_template";
     public static final String PREF_ON_WATCH = "astro_face_on_watch";
     private static final String PREF_TEMPLATE_GUI = "astro_face_template_gui";
 
-    // Milan, used until the user sets a location in the Gadgetbridge settings.
-    private static final float DEFAULT_LATITUDE = 45.4642f;
-    private static final float DEFAULT_LONGITUDE = 9.19f;
+    // The faces are sent once and kept, so they are drawn for one fixed place: Verona.
+    static final double LATITUDE = 45.4384;
+    static final double LONGITUDE = 10.9916;
 
     private AstroFaceSender() {
     }
@@ -62,17 +61,8 @@ public final class AstroFaceSender {
         }
     }
 
-    public static Sky currentSky(final Context context, final SharedPreferences prefs) {
-        if (prefs.contains(AstroLocation.PREF_LATITUDE)) {
-            return Sky.at(System.currentTimeMillis(),
-                    prefs.getFloat(AstroLocation.PREF_LATITUDE, DEFAULT_LATITUDE),
-                    prefs.getFloat(AstroLocation.PREF_LONGITUDE, DEFAULT_LONGITUDE));
-        }
-        final float[] lonLat = GBApplication.getPrefs().getLongLat(context);
-        final boolean unset = lonLat[0] == 0 && lonLat[1] == 0;
-        return Sky.at(System.currentTimeMillis(),
-                unset ? DEFAULT_LATITUDE : lonLat[1],
-                unset ? DEFAULT_LONGITUDE : lonLat[0]);
+    public static Sky currentSky() {
+        return Sky.at(System.currentTimeMillis(), LATITUDE, LONGITUDE);
     }
 
     public static boolean isRound(final SharedPreferences prefs, final int width, final int height) {
@@ -91,8 +81,7 @@ public final class AstroFaceSender {
         final FitCloudDialPatcher.Size bg = gui ? FitCloudGuiDialPatcher.backgroundSize(template) : FitCloudDialPatcher.backgroundSize(template);
         final FitCloudDialPatcher.Size pv = gui ? FitCloudGuiDialPatcher.previewSize(template) : FitCloudDialPatcher.previewSize(template);
         final boolean round = isRound(prefs, bg.width, bg.height);
-        AstroLocation.refresh(context, prefs);
-        final Sky sky = currentSky(context, prefs);
+        final Sky sky = currentSky();
         final AstroFaceRenderer.Face face = selectedFace(prefs);
         GleasonMap.ensureLoaded(context);
         final Bitmap background = AstroFaceRenderer.render(face, bg.width, bg.height, round, sky);

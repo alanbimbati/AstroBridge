@@ -28,15 +28,12 @@ import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -54,7 +51,6 @@ import nodomain.freeyourgadget.gadgetbridge.util.GB;
 
 /** Store-style gallery: tap a face to preview it, long-press to send it straight to the watch. */
 public class AstroFacesActivity extends AbstractGBActivity {
-    private static final int[] REFRESH_MINUTES = {0, 180, 360, 1440};
     private static final int HERO_SIZE = 466;
     private static final int THUMB_SIZE = 240;
     private static final int GOLD = 0xFFE8C36A;
@@ -122,11 +118,6 @@ public class AstroFacesActivity extends AbstractGBActivity {
         }
         root.addView(grid, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        final TextView refreshLabel = text(14, false);
-        refreshLabel.setText(R.string.astro_face_refresh);
-        refreshLabel.setPadding(0, pad, 0, 0);
-        root.addView(refreshLabel);
-        root.addView(refreshSpinner());
 
         send = new Button(this);
         send.setText(R.string.astro_face_send);
@@ -148,12 +139,8 @@ public class AstroFacesActivity extends AbstractGBActivity {
         select(AstroFaceSender.selectedFace(prefs));
         refreshBadges();
         showStatus(null);
-        executor.execute(() -> {
-            AstroLocation.refresh(this, prefs);
-            main.post(() -> showStatus(null));
-            renderThumbs();
-            renderHero();
-        });
+        AstroFaceWorker.cancel(this, device);
+        executor.execute(this::renderThumbs);
     }
 
     @Override
@@ -211,33 +198,6 @@ public class AstroFacesActivity extends AbstractGBActivity {
         return params;
     }
 
-    private Spinner refreshSpinner() {
-        final Spinner refresh = new Spinner(this);
-        refresh.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
-                getResources().getStringArray(R.array.astro_face_refresh_entries)));
-        final int current = AstroFaceWorker.minutes(this, device, prefs);
-        for (int i = 0; i < REFRESH_MINUTES.length; i++) {
-            if (REFRESH_MINUTES[i] == current) {
-                refresh.setSelection(i);
-            }
-        }
-        refresh.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(final AdapterView<?> parent, final View view, final int position, final long id) {
-                final int minutes = REFRESH_MINUTES[position];
-                if (minutes != prefs.getInt(AstroFaceSender.PREF_REFRESH_MINUTES, 0)) {
-                    prefs.edit().putInt(AstroFaceSender.PREF_REFRESH_MINUTES, minutes).apply();
-                    AstroFaceWorker.schedule(AstroFacesActivity.this, device, minutes);
-                }
-            }
-
-            @Override
-            public void onNothingSelected(final AdapterView<?> parent) {
-            }
-        });
-        return refresh;
-    }
-
     private void select(final AstroFaceRenderer.Face face) {
         prefs.edit().putString(AstroFaceSender.PREF_FACE, face.name()).apply();
         final int index = face.ordinal();
@@ -280,7 +240,7 @@ public class AstroFacesActivity extends AbstractGBActivity {
 
     private Bitmap render(final AstroFaceRenderer.Face face, final int size) {
         return AstroFaceRenderer.render(face, size, size, AstroFaceSender.isRound(prefs, size, size),
-                AstroFaceSender.currentSky(this, prefs));
+                AstroFaceSender.currentSky());
     }
 
     private void sendNow() {
@@ -310,14 +270,14 @@ public class AstroFacesActivity extends AbstractGBActivity {
     }
 
     private void showStatus(final String message) {
-        final Sky sky = AstroFaceSender.currentSky(this, prefs);
+        final Sky sky = AstroFaceSender.currentSky();
         final String hex = prefs.getString(Ak102Constants.PREF_DIAL_INFO, null);
         final FitCloudDialInfo info = hex == null ? null : FitCloudDialInfo.parse(GB.hexStringToByteArray(hex), null);
         final StringBuilder sb = new StringBuilder();
         if (message != null) {
             sb.append(message).append("\n\n");
         }
-        sb.append(String.format(Locale.ROOT, "%.3f°, %.3f°", sky.latitude, sky.longitude));
+        sb.append(String.format(Locale.ROOT, "Verona %.3f°, %.3f°", sky.latitude, sky.longitude));
         if (info != null) {
             sb.append(String.format(Locale.ROOT, "\nlcd %d · tool %s", info.lcd, info.toolVersion));
         }

@@ -3894,7 +3894,7 @@
     <string name="blood_pressure_export_date">Data</string>
     <string name="prefs_find_phone_torch">Trova telefono accende la torcia</string>
     <string name="prefs_find_phone_torch_summary">"Trova telefono" sull\'orologio accende o spegne la torcia del telefono invece di farlo squillare</string>
-    <string name="astro_faces_title">Quadranti astronomici</string>
+    <string name="astro_faces_title">Quadranti</string>
     <string name="astro_face_astrolabe">Astrolabio (la tua latitudine)</string>
     <string name="astro_face_orloj">Orologio astronomico di Praga</string>
     <string name="astro_face_moon">Fase lunare</string>
@@ -3906,7 +3906,6 @@
     <string name="astro_face_gallery_hint">Tocca per vedere l\'anteprima, tieni premuto per metterlo subito al polso</string>
     <string name="astro_face_on_watch">Al polso</string>
     <string name="astro_face_sending_named">Invio %s all\'orologio…</string>
-    <string name="astro_face_refresh">Tieni aggiornato il cielo sull\'orologio</string>
     <string name="astro_face_send">Invia all\'orologio</string>
     <string name="astro_face_preparing">Preparo il quadrante…</string>
     <string name="astro_face_sent">Inviato: segui l\'avanzamento nella notifica</string>
@@ -3923,10 +3922,4 @@
     <string name="fitcloud_dial_transport_unsupported">Questo orologio non offre il canale OTA TopStep: i quadranti non si possono ancora inviare</string>
     <string name="fitcloud_dial_watch_refused">L\'orologio non è pronto per un quadrante (codice %d)</string>
     <string name="fitcloud_dial_ready">Il quadrante sostituirà quello nel primo slot libero dell\'orologio.</string>
-    <string-array name="astro_face_refresh_entries">
-        <item>Mai</item>
-        <item>Ogni 3 ore</item>
-        <item>Ogni 6 ore</item>
-        <item>Una volta al giorno</item>
-    </string-array>
 </resources>
