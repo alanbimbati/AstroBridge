@@ -3917,10 +3917,8 @@
     <string name="fitcloud_dial_ready">Il quadrante sostituirà quello nel primo slot libero dell\'orologio.</string>
     <string-array name="astro_face_refresh_entries">
         <item>Mai</item>
-        <item>Ogni 15 minuti</item>
-        <item>Ogni 30 minuti</item>
-        <item>Ogni ora</item>
         <item>Ogni 3 ore</item>
+        <item>Ogni 6 ore</item>
         <item>Una volta al giorno</item>
     </string-array>
 </resources>

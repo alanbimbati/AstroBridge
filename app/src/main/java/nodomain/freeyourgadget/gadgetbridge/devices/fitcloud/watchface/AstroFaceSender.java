@@ -61,7 +61,12 @@ public final class AstroFaceSender {
         }
     }
 
-    public static Sky currentSky(final Context context) {
+    public static Sky currentSky(final Context context, final SharedPreferences prefs) {
+        if (prefs.contains(AstroLocation.PREF_LATITUDE)) {
+            return Sky.at(System.currentTimeMillis(),
+                    prefs.getFloat(AstroLocation.PREF_LATITUDE, DEFAULT_LATITUDE),
+                    prefs.getFloat(AstroLocation.PREF_LONGITUDE, DEFAULT_LONGITUDE));
+        }
         final float[] lonLat = GBApplication.getPrefs().getLongLat(context);
         final boolean unset = lonLat[0] == 0 && lonLat[1] == 0;
         return Sky.at(System.currentTimeMillis(),
@@ -85,7 +90,8 @@ public final class AstroFaceSender {
         final FitCloudDialPatcher.Size bg = gui ? FitCloudGuiDialPatcher.backgroundSize(template) : FitCloudDialPatcher.backgroundSize(template);
         final FitCloudDialPatcher.Size pv = gui ? FitCloudGuiDialPatcher.previewSize(template) : FitCloudDialPatcher.previewSize(template);
         final boolean round = isRound(prefs, bg.width, bg.height);
-        final Sky sky = currentSky(context);
+        AstroLocation.refresh(context, prefs);
+        final Sky sky = currentSky(context, prefs);
         final AstroFaceRenderer.Face face = selectedFace(prefs);
         final Bitmap background = AstroFaceRenderer.render(face, bg.width, bg.height, round, sky);
         final Bitmap preview = Bitmap.createScaledBitmap(background, pv.width, pv.height, true);

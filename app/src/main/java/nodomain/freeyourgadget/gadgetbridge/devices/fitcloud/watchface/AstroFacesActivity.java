@@ -47,7 +47,7 @@ import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 import nodomain.freeyourgadget.gadgetbridge.util.GB;
 
 public class AstroFacesActivity extends AbstractGBActivity {
-    private static final int[] REFRESH_MINUTES = {0, 15, 30, 60, 180, 1440};
+    private static final int[] REFRESH_MINUTES = {0, 180, 360, 1440};
     private static final int PREVIEW_SIZE = 466;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -100,7 +100,7 @@ public class AstroFacesActivity extends AbstractGBActivity {
         final Spinner refresh = new Spinner(this);
         refresh.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item,
                 getResources().getStringArray(R.array.astro_face_refresh_entries)));
-        final int current = prefs.getInt(AstroFaceSender.PREF_REFRESH_MINUTES, 0);
+        final int current = AstroFaceWorker.minutes(this, device, prefs);
         for (int i = 0; i < REFRESH_MINUTES.length; i++) {
             if (REFRESH_MINUTES[i] == current) {
                 refresh.setSelection(i);
@@ -138,6 +138,10 @@ public class AstroFacesActivity extends AbstractGBActivity {
         final ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+        executor.execute(() -> {
+            AstroLocation.refresh(this, prefs);
+            main.post(() -> showStatus(null));
+        });
         renderPreview();
         showStatus(null);
     }
@@ -151,7 +155,7 @@ public class AstroFacesActivity extends AbstractGBActivity {
     private void renderPreview() {
         final AstroFaceRenderer.Face face = AstroFaceSender.selectedFace(prefs);
         executor.execute(() -> {
-            final Sky sky = AstroFaceSender.currentSky(this);
+            final Sky sky = AstroFaceSender.currentSky(this, prefs);
             final android.graphics.Bitmap bitmap = AstroFaceRenderer.render(face, PREVIEW_SIZE, PREVIEW_SIZE,
                     AstroFaceSender.isRound(prefs, PREVIEW_SIZE, PREVIEW_SIZE), sky);
             main.post(() -> preview.setImageBitmap(bitmap));
@@ -182,7 +186,7 @@ public class AstroFacesActivity extends AbstractGBActivity {
     }
 
     private void showStatus(final String message) {
-        final Sky sky = AstroFaceSender.currentSky(this);
+        final Sky sky = AstroFaceSender.currentSky(this, prefs);
         final String hex = prefs.getString(Ak102Constants.PREF_DIAL_INFO, null);
         final FitCloudDialInfo info = hex == null ? null : FitCloudDialInfo.parse(GB.hexStringToByteArray(hex), null);
         final StringBuilder sb = new StringBuilder();

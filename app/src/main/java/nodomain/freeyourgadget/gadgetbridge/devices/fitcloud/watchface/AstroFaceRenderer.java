@@ -144,8 +144,8 @@ public final class AstroFaceRenderer {
         line(c, cx, cy, ruleAngle, 0, r * 0.97f, rule);
         line(c, cx, cy, ruleAngle + 180, 0, r * 0.97f, rule);
 
-        drawMoonDisc(c, st.ecliptic(sky, sky.moonLongitude), r * 0.05f, sky.moonElongation());
         drawSun(c, sun.x, sun.y, r * 0.045f);
+        drawMoonDisc(c, st.ecliptic(sky, sky.moonLongitude), r * 0.06f, sky.moonElongation());
         c.drawCircle(cx, cy, r * 0.03f, fill(GOLD));
         c.drawCircle(cx, cy, r * 0.012f, fill(0xFF1C1408));
     }
@@ -390,8 +390,9 @@ public final class AstroFaceRenderer {
         ellipse.addOval(new RectF(x - halfWidth, y - radius, x + halfWidth, y + radius), Path.Direction.CW);
         final boolean crescent = Math.cos(e) > 0;
         half.op(ellipse, crescent ? Path.Op.UNION : Path.Op.DIFFERENCE);
-        c.drawPath(half, fill(0xE0101420));
-        c.drawCircle(x, y, radius, stroke(0x66E9E4D4, radius * 0.03f));
+        c.drawPath(half, fill(0xF0101420));
+        // Near new moon the disc is all shadow and sits on the Sun: the rim keeps it findable.
+        c.drawCircle(x, y, radius, stroke(0xFFE9E4D4, radius * 0.12f));
     }
 
     private static Paint fill(final int color) {

@@ -6948,10 +6948,8 @@ The result is the average of all the measurements.</string>
     <string name="astro_face_not_connected">Connect the watch first</string>
     <string-array name="astro_face_refresh_entries">
         <item>Never</item>
-        <item>Every 15 minutes</item>
-        <item>Every 30 minutes</item>
-        <item>Every hour</item>
         <item>Every 3 hours</item>
+        <item>Every 6 hours</item>
         <item>Once a day</item>
     </string-array>
 </resources>

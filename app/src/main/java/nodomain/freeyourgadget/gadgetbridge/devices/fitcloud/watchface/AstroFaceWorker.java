@@ -37,6 +37,7 @@ import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice;
 public class AstroFaceWorker extends Worker {
     private static final Logger LOG = LoggerFactory.getLogger(AstroFaceWorker.class);
     private static final String KEY_ADDRESS = "address";
+    private static final int MIN_MINUTES = 180;
 
     public AstroFaceWorker(@NonNull final Context context, @NonNull final WorkerParameters params) {
         super(context, params);
@@ -54,6 +55,17 @@ public class AstroFaceWorker extends Worker {
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(name, ExistingPeriodicWorkPolicy.UPDATE, request);
     }
 
+    /** Each send takes about four minutes on the EF14, so shorter intervals from older versions keep the watch installing. */
+    static int minutes(final Context context, final GBDevice device, final android.content.SharedPreferences prefs) {
+        final int minutes = prefs.getInt(AstroFaceSender.PREF_REFRESH_MINUTES, 0);
+        if (minutes > 0 && minutes < MIN_MINUTES) {
+            prefs.edit().putInt(AstroFaceSender.PREF_REFRESH_MINUTES, MIN_MINUTES).apply();
+            schedule(context, device, MIN_MINUTES);
+            return MIN_MINUTES;
+        }
+        return minutes;
+    }
+
     @NonNull
     @Override
     public Result doWork() {
@@ -64,6 +76,9 @@ public class AstroFaceWorker extends Worker {
             }
             if (!device.isInitialized() || device.isBusy()) {
                 LOG.info("Skipping astro face refresh, {} not ready", address);
+                return Result.success();
+            }
+            if (minutes(getApplicationContext(), device, GBApplication.getDeviceSpecificSharedPrefs(address)) == 0) {
                 return Result.success();
             }
             try {

@@ -33,6 +33,7 @@ public final class FitCloudGuiDialPatcher {
     private static final int PALETTE_CAPACITY = 256;
     private static final int CONTROL_BACKGROUND = 0;
     private static final int CONTROL_PREVIEW = 6;
+    private static final int CONTROL_STYLE_GROUP = 9;
     private static final int BPP_BMP = 14;
     private static final int FORMAT_BMP = 5;
     private static final int BMP_HEADER = 70;
@@ -63,6 +64,7 @@ public final class FitCloudGuiDialPatcher {
         final byte[] b = template.clone();
         write(b, find(b, CONTROL_BACKGROUND), background);
         write(b, find(b, CONTROL_PREVIEW), preview);
+        hideTimeAndDate(b);
         if (isContainer(b)) {
             final int crc = crc16(b, CONTAINER_BASE, b.length);
             b[16] = (byte) crc;
@@ -112,6 +114,36 @@ public final class FitCloudGuiDialPatcher {
             return new Image(bpp, u16(b, entry + 2), u16(b, entry + 4), base + (int) u32(b, entry + 6));
         }
         throw new IOException("GUI template has no " + (controlType == CONTROL_BACKGROUND ? "background" : "preview"));
+    }
+
+    /**
+     * The digital time and date live in one group control that FitCloudPro can only move between four
+     * slots; the firmware has no "hidden" flag, so the group goes past the bottom-right edge instead.
+     */
+    static void hideTimeAndDate(final byte[] b) {
+        final int base = base(b);
+        final int header = base + (int) u32(b, base + 16);
+        final int width = u16(b, base + 32);
+        final int height = u16(b, base + 34);
+        final int controls = (int) u32(b, header);
+        final int count = u16(b, header + 4);
+        final int recordSize = u16(b, header + 6);
+        for (int i = 0; i < count; i++) {
+            final int c = base + controls + i * recordSize;
+            if ((b[c + 1] & 0xFF) != CONTROL_STYLE_GROUP) {
+                continue;
+            }
+            put16(b, c + 4, width);
+            put16(b, c + 6, height);
+            // Module 0 mirrors the group's position, as FitCloudPro's own writer keeps them in step.
+            put16(b, header + 38, width);
+            put16(b, header + 40, height);
+        }
+    }
+
+    private static void put16(final byte[] b, final int o, final int v) {
+        b[o] = (byte) v;
+        b[o + 1] = (byte) (v >> 8);
     }
 
     private static void write(final byte[] b, final Image image, final Bitmap source) {
