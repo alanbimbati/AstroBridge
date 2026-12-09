@@ -3898,6 +3898,14 @@
     <string name="astro_face_astrolabe">Astrolabio (la tua latitudine)</string>
     <string name="astro_face_orloj">Orologio astronomico di Praga</string>
     <string name="astro_face_moon">Fase lunare</string>
+    <string name="astro_face_gleason">Mappa di Gleason</string>
+    <string name="astro_face_astrolabe_desc">Il cielo sopra di te su un astrolabio, con Sole, Luna e stelle</string>
+    <string name="astro_face_orloj_desc">Il quadrante dell\'orologio di Praga, con le ore italiche e babilonesi</string>
+    <string name="astro_face_moon_desc">Fase, segno e giorni alla prossima Luna piena e nuova</string>
+    <string name="astro_face_gleason_desc">La mappa polare con la tua posizione, il giorno e la notte, Sole, Luna e punti cardinali</string>
+    <string name="astro_face_gallery_hint">Tocca per vedere l\'anteprima, tieni premuto per metterlo subito al polso</string>
+    <string name="astro_face_on_watch">Al polso</string>
+    <string name="astro_face_sending_named">Invio %s all\'orologio…</string>
     <string name="astro_face_refresh">Tieni aggiornato il cielo sull\'orologio</string>
     <string name="astro_face_send">Invia all\'orologio</string>
     <string name="astro_face_preparing">Preparo il quadrante…</string>

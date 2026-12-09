@@ -39,7 +39,10 @@ public class AstroFaceRendererTest extends TestBase {
         assumeTrue(output != null && !output.isEmpty());
         final File dir = new File(output);
         dir.mkdirs();
-        final long[] times = {1796760000000L, 1796792400000L};
+        try (java.io.InputStream land = new java.io.FileInputStream("src/main/assets/astro_land.bin")) {
+            GleasonMap.load(land);
+        }
+        final long[] times = {1796760000000L, 1796792400000L, System.currentTimeMillis()};
         for (final AstroFaceRenderer.Face face : AstroFaceRenderer.Face.values()) {
             for (int t = 0; t < times.length; t++) {
                 final Sky sky = Sky.at(times[t], 45.46, 9.19);

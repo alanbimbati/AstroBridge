@@ -6937,6 +6937,14 @@ The result is the average of all the measurements.</string>
     <string name="astro_face_astrolabe">Astrolabe (your latitude)</string>
     <string name="astro_face_orloj">Prague astronomical clock</string>
     <string name="astro_face_moon">Moon phase</string>
+    <string name="astro_face_gleason">Gleason map</string>
+    <string name="astro_face_astrolabe_desc">The sky above you on an astrolabe, with the Sun, the Moon and the bright stars</string>
+    <string name="astro_face_orloj_desc">The dial of the Prague astronomical clock, with Italian and Babylonian hours</string>
+    <string name="astro_face_moon_desc">Phase, sign and days to the next full and new Moon</string>
+    <string name="astro_face_gleason_desc">The polar map with your position, day and night, the Sun, the Moon and the cardinal points</string>
+    <string name="astro_face_gallery_hint">Tap for a preview, long-press to put it on your wrist right away</string>
+    <string name="astro_face_on_watch">On your wrist</string>
+    <string name="astro_face_sending_named">Sending %s to the watch…</string>
     <string name="astro_face_refresh">Keep the sky up to date on the watch</string>
     <string name="astro_face_send">Send to watch</string>
     <string name="astro_face_preparing">Preparing the watch face…</string>

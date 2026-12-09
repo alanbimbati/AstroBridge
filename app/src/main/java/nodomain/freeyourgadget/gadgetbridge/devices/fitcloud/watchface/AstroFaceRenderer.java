@@ -36,7 +36,8 @@ public final class AstroFaceRenderer {
     public enum Face {
         ASTROLABE,
         ORLOJ,
-        MOON
+        MOON,
+        GLEASON
     }
 
     private static final int GOLD = 0xFFE8C36A;
@@ -71,6 +72,9 @@ public final class AstroFaceRenderer {
                 break;
             case MOON:
                 drawMoonFace(canvas, width, height, sky);
+                break;
+            case GLEASON:
+                GleasonMap.draw(canvas, width, height, sky);
                 break;
         }
         if (round) {
@@ -358,7 +362,7 @@ public final class AstroFaceRenderer {
         c.drawPath(path, fill(color));
     }
 
-    private static void drawSun(final Canvas c, final float x, final float y, final float radius) {
+    static void drawSun(final Canvas c, final float x, final float y, final float radius) {
         final Paint rays = stroke(0xFFFFB840, radius * 0.18f);
         for (int i = 0; i < 12; i++) {
             final double a = Math.toRadians(i * 30);

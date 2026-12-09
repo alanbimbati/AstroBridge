@@ -44,6 +44,7 @@ public final class AstroFaceSender {
     public static final String PREF_FACE = "astro_face";
     public static final String PREF_REFRESH_MINUTES = "astro_face_refresh_minutes";
     public static final String PREF_TEMPLATE_INDEX = "astro_face_template";
+    public static final String PREF_ON_WATCH = "astro_face_on_watch";
     private static final String PREF_TEMPLATE_GUI = "astro_face_template_gui";
 
     // Milan, used until the user sets a location in the Gadgetbridge settings.
@@ -93,6 +94,7 @@ public final class AstroFaceSender {
         AstroLocation.refresh(context, prefs);
         final Sky sky = currentSky(context, prefs);
         final AstroFaceRenderer.Face face = selectedFace(prefs);
+        GleasonMap.ensureLoaded(context);
         final Bitmap background = AstroFaceRenderer.render(face, bg.width, bg.height, round, sky);
         final Bitmap preview = Bitmap.createScaledBitmap(background, pv.width, pv.height, true);
         final byte[] dial = gui ? FitCloudGuiDialPatcher.patch(template, background, preview)
@@ -104,6 +106,7 @@ public final class AstroFaceSender {
         }
         LOG.info("Sending {} face {}x{} ({} bytes) to {}", face, bg.width, bg.height, dial.length, device.getAddress());
         GBApplication.deviceService(device).onInstallApp(Uri.fromFile(out), new Bundle());
+        prefs.edit().putString(PREF_ON_WATCH, face.name()).apply();
     }
 
     private static byte[] loadTemplate(final Context context, final SharedPreferences prefs) throws IOException {
